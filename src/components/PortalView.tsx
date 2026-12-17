@@ -4,6 +4,7 @@ import {
   Download,
   ExternalLink,
   Info,
+  Lock,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -83,7 +84,7 @@ export function PortalView({
         </div>
 
         <div className="relative mx-auto max-w-5xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-          {summary.source === "fallback" && (
+          {!APP_CONFIG.app.downloadLocked && summary.source === "fallback" && (
             <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F2C14E]/30 bg-[#18181B]/85 px-4 py-2.5 text-xs text-[#FDE68A] backdrop-blur-md">
               <div className="flex items-center gap-2">
                 <Info className="h-4 w-4 shrink-0 text-[#F2C14E]" />
@@ -125,30 +126,44 @@ export function PortalView({
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                {latest && (
-                  <a
-                    href={latest.downloadUrl}
-                    className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-zinc-950 shadow-lg shadow-black/30 transition-opacity hover:opacity-90"
-                    style={{ backgroundColor: "var(--brand-primary)" }}
+                {APP_CONFIG.app.downloadLocked ? (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-900/90 px-5 py-3 text-sm font-semibold text-zinc-400 shadow-lg shadow-black/25 backdrop-blur-sm"
                   >
-                    <Download className="h-4 w-4" />
-                    <span>Download APK ({latest.tagName})</span>
-                    <span className="rounded bg-black/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold">
-                      {latest.apkSizeFormatted}
-                    </span>
-                  </a>
-                )}
+                    <Lock className="h-4 w-4 text-zinc-500" />
+                    <span>{APP_CONFIG.app.downloadLockedText}</span>
+                  </button>
+                ) : (
+                  <>
+                    {latest && (
+                      <a
+                        href={latest.downloadUrl}
+                        className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-zinc-950 shadow-lg shadow-black/30 transition-opacity hover:opacity-90"
+                        style={{ backgroundColor: "var(--brand-primary)" }}
+                      >
+                        <Download className="h-4 w-4" />
+                        <span>Download APK ({latest.tagName})</span>
+                        <span className="rounded bg-black/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold">
+                          {latest.apkSizeFormatted}
+                        </span>
+                      </a>
+                    )}
 
-                {latest && (
-                  <a
-                    href={latest.releaseUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900/85 px-4 py-3 text-sm font-semibold text-zinc-100 backdrop-blur-sm transition-colors hover:border-zinc-600 hover:bg-zinc-800"
-                  >
-                    <span>GitHub Release</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                    {latest && (
+                      <a
+                        href={latest.releaseUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900/85 px-4 py-3 text-sm font-semibold text-zinc-100 backdrop-blur-sm transition-colors hover:border-zinc-600 hover:bg-zinc-800"
+                      >
+                        <span>GitHub Release</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                  </>
                 )}
               </div>
 

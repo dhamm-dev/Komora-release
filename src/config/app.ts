@@ -59,6 +59,9 @@ export const APP_CONFIG = {
     packageName: "dev.dhamm.komora",
     minAndroid: "Android 8.0+",
     developerName: "dhamm-dev",
+    // Ubah ke false jika APK sudah siap diunduh publik
+    downloadLocked: true,
+    downloadLockedText: "Download Segera Hadir",
   },
   theme: {
     // Palet dari karakter & logo Komora (oranye hangat + aksen panel komik)
