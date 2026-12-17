@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #f28c38;
+  --brand-primary-dark: #d97224;
+  --brand-secondary: #4f9ec4;
+  --brand-accent: #f2c14e;
+  --brand-warm: #e05a47;
+  --brand-surface: #111113;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--brand-surface);
+    color: #f4f4f5;
+    font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.manga-halftone {
+  background-image: radial-gradient(rgba(242, 140, 56, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.manga-halftone-subtle {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
