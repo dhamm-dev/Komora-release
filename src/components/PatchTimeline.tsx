@@ -60,6 +60,20 @@ function NoteLine({ line }: { line: string }) {
 }
 
 export function PatchTimeline({ releases }: PatchTimelineProps) {
+  if (releases.length === 0) {
+    return (
+      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-6 text-sm text-zinc-400 shadow-[4px_4px_0_0_#27272a]">
+        <p className="font-semibold text-zinc-200">
+          Belum ada catatan patch yang dipublikasikan.
+        </p>
+        <p className="mt-1 text-xs text-zinc-500">
+          Riwayat pembaruan tiap versi akan tampil di sini setelah rilis APK
+          tersedia.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="relative divide-y divide-zinc-800 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/75 shadow-[4px_4px_0_0_#27272a]">
       {releases.map((release) => (

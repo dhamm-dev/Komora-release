@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { APP_CONFIG } from "@/config/app";
 import { getKomoraReleases, type ReleasesSummary } from "@/lib/github";
 
 /**
@@ -17,6 +18,12 @@ export function useLiveReleases(initialSummary: ReleasesSummary): ReleasesSummar
       sessionStorage.removeItem("komora_chunk_reloaded");
     } catch {
       // Abaikan jika sessionStorage tidak tersedia
+    }
+
+    if (APP_CONFIG.app.downloadLocked) {
+      return () => {
+        active = false;
+      };
     }
 
     getKomoraReleases()

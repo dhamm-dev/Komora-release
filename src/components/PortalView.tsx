@@ -136,34 +136,39 @@ export function PortalView({
                     <Lock className="h-4 w-4 text-zinc-500" />
                     <span>{APP_CONFIG.app.downloadLockedText}</span>
                   </button>
-                ) : (
+                ) : latest ? (
                   <>
-                    {latest && (
-                      <a
-                        href={latest.downloadUrl}
-                        className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-zinc-950 shadow-lg shadow-black/30 transition-opacity hover:opacity-90"
-                        style={{ backgroundColor: "var(--brand-primary)" }}
-                      >
-                        <Download className="h-4 w-4" />
-                        <span>Download APK ({latest.tagName})</span>
-                        <span className="rounded bg-black/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold">
-                          {latest.apkSizeFormatted}
-                        </span>
-                      </a>
-                    )}
+                    <a
+                      href={latest.downloadUrl}
+                      className="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-zinc-950 shadow-lg shadow-black/30 transition-opacity hover:opacity-90"
+                      style={{ backgroundColor: "var(--brand-primary)" }}
+                    >
+                      <Download className="h-4 w-4" />
+                      <span>Download APK ({latest.tagName})</span>
+                      <span className="rounded bg-black/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold">
+                        {latest.apkSizeFormatted}
+                      </span>
+                    </a>
 
-                    {latest && (
-                      <a
-                        href={latest.releaseUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900/85 px-4 py-3 text-sm font-semibold text-zinc-100 backdrop-blur-sm transition-colors hover:border-zinc-600 hover:bg-zinc-800"
-                      >
-                        <span>GitHub Release</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    )}
+                    <a
+                      href={latest.releaseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-700/80 bg-zinc-900/85 px-4 py-3 text-sm font-semibold text-zinc-100 backdrop-blur-sm transition-colors hover:border-zinc-600 hover:bg-zinc-800"
+                    >
+                      <span>GitHub Release</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
                   </>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    className="inline-flex cursor-not-allowed items-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-900/90 px-5 py-3 text-sm font-semibold text-zinc-400"
+                  >
+                    <span>Belum Ada Rilis APK</span>
+                  </button>
                 )}
               </div>
 

@@ -90,79 +90,6 @@ function parseReleaseNotes(body: string): string[] {
     : ["Pembaruan stabilitas, peningkatan performa, dan perbaikan bug ringan."];
 }
 
-function buildFallbackReleases(): ApkRelease[] {
-  const releasesUrl = APP_CONFIG.github.releasesUrl;
-  return [
-    {
-      id: 103,
-      tagName: "v1.0.2",
-      versionName: "1.0.2",
-      title: "Komora v1.0.2 — Patch Stabilitas & Navigasi",
-      publishedAt: "2026-12-15T10:30:00Z",
-      releaseUrl: releasesUrl,
-      isPreRelease: false,
-      isLatest: true,
-      apkName: "komora-v1.0.2.apk",
-      apkSizeBytes: 24_851_200,
-      apkSizeFormatted: formatBytes(24_851_200),
-      downloadUrl: `${releasesUrl}`,
-      downloadCount: 428,
-      sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      notes: [
-        "[Fix] Memperbaiki crash singkat saat membuka menu utama di Android 14.",
-        "[Improved] Mempercepat waktu muat awal aplikasi hingga 25%.",
-        "[New] Dukungan pengecekan patch otomatis lewat endpoint /api/latest.json.",
-      ],
-      rawBody:
-        "- [Fix] Memperbaiki crash singkat saat membuka menu utama di Android 14.\n- [Improved] Mempercepat waktu muat awal aplikasi hingga 25%.\n- [New] Dukungan pengecekan patch otomatis lewat endpoint /api/latest.json.",
-    },
-    {
-      id: 102,
-      tagName: "v1.0.1",
-      versionName: "1.0.1",
-      title: "Komora v1.0.1 — Patch UI & Perbaikan Koneksi",
-      publishedAt: "2026-12-08T14:15:00Z",
-      releaseUrl: releasesUrl,
-      isPreRelease: false,
-      isLatest: false,
-      apkName: "komora-v1.0.1.apk",
-      apkSizeBytes: 24_410_112,
-      apkSizeFormatted: formatBytes(24_410_112),
-      downloadUrl: `${releasesUrl}`,
-      downloadCount: 286,
-      sha256: null,
-      notes: [
-        "[Fix] Menangani kondisi jaringan lambat agar tidak timeout terlalu cepat.",
-        "[Improved] Penyesuaian kontras warna tombol dan kartu pada layar kecil.",
-      ],
-      rawBody:
-        "- [Fix] Menangani kondisi jaringan lambat agar tidak timeout terlalu cepat.\n- [Improved] Penyesuaian kontras warna tombol dan kartu pada layar kecil.",
-    },
-    {
-      id: 101,
-      tagName: "v1.0.0",
-      versionName: "1.0.0",
-      title: "Komora v1.0.0 — Rilis Perdana",
-      publishedAt: "2026-12-01T09:00:00Z",
-      releaseUrl: releasesUrl,
-      isPreRelease: false,
-      isLatest: false,
-      apkName: "komora-v1.0.0.apk",
-      apkSizeBytes: 23_920_640,
-      apkSizeFormatted: formatBytes(23_920_640),
-      downloadUrl: `${releasesUrl}`,
-      downloadCount: 194,
-      sha256: null,
-      notes: [
-        "[New] Rilis awal Komora APK untuk Android 8.0+.",
-        "[New] Antarmuka utama, navigasi cepat, dan sinkronisasi patch update.",
-      ],
-      rawBody:
-        "- [New] Rilis awal Komora APK untuk Android 8.0+.\n- [New] Antarmuka utama, navigasi cepat, dan sinkronisasi patch update.",
-    },
-  ];
-}
-
 function summarize(
   releases: ApkRelease[],
   source: "github" | "fallback",
@@ -221,18 +148,18 @@ export async function getKomoraReleases(): Promise<ReleasesSummary> {
 
     if (!res.ok) {
       return summarize(
-        buildFallbackReleases(),
+        [],
         "fallback",
-        `Menampilkan data preview karena GitHub API merespons status ${res.status}. Publish release berisi file .apk di ${owner}/${repo} agar otomatis tersinkron.`
+        `Belum dapat memuat rilis dari GitHub (${res.status}).`
       );
     }
 
     const rawReleases = (await res.json()) as unknown;
     if (!Array.isArray(rawReleases)) {
       return summarize(
-        buildFallbackReleases(),
+        [],
         "fallback",
-        `Format respons GitHub API tidak sesuai. Menampilkan data preview untuk ${owner}/${repo}.`
+        `Format respons GitHub API tidak sesuai.`
       );
     }
 
@@ -269,9 +196,9 @@ export async function getKomoraReleases(): Promise<ReleasesSummary> {
 
     if (apkReleases.length === 0) {
       return summarize(
-        buildFallbackReleases(),
+        [],
         "fallback",
-        `Repo ${owner}/${repo} belum memiliki release dengan file .apk. Menampilkan data preview sampai rilis APK pertama dipublikasikan.`
+        `Belum ada rilis APK yang dipublikasikan di ${owner}/${repo}.`
       );
     }
 
@@ -282,9 +209,9 @@ export async function getKomoraReleases(): Promise<ReleasesSummary> {
     );
   } catch {
     return summarize(
-      buildFallbackReleases(),
+      [],
       "fallback",
-      `Tidak dapat menjangkau GitHub API saat ini. Menampilkan data preview untuk ${owner}/${repo}.`
+      `Tidak dapat menjangkau GitHub API saat ini.`
     );
   }
 }

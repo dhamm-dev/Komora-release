@@ -55,7 +55,7 @@ export const APP_CONFIG = {
   app: {
     name: "Komora",
     description:
-      "Komora adalah ruang bebas iklan untuk menikmati manhwa, manhua, dan manga dari sumber seperti KomikIndo dan Shinigami. Ditemani Mora si gadis kucing, baca maraton dengan infinite scroll antar chapter, kelola pustaka dan unduhan offline, hingga sesuaikan tema sesuai selera.",
+      "Aplikasi Android bebas iklan untuk membaca manhwa, manhua, dan manga dengan infinite scroll antar chapter, pustaka pribadi, dan unduhan offline.",
     packageName: "dev.dhamm.komora",
     minAndroid: "Android 8.0+",
     developerName: "dhamm-dev",
@@ -86,7 +86,7 @@ export const APP_CONFIG = {
       icon: "sparkles",
       title: "Jelajah & Pustaka Lengkap",
       description:
-        "Filter genre dari KomikIndo dan Shinigami, simpan Favorit, pantau Riwayat, unduh offline, serta Backup & Restore.",
+        "Filter genre dari KomikIndo dan Shinigami, simpan Favorit, pantau Riwayat, unduh offline, serta Backup & Restore riwayat baca.",
       tone: "accent",
     },
     {
@@ -145,7 +145,7 @@ export const APP_CONFIG = {
     {
       id: "penyimpanan",
       title: "Penyimpanan",
-      caption: "Kelola cache, unduhan offline, serta backup & restore riwayat.",
+      caption: "Kelola cache, unduhan offline, serta backup & restore riwayat baca.",
       src: "/screenshots/penyimpanan.jpg",
       badge: "Storage",
     },
@@ -181,6 +181,9 @@ export const APP_CONFIG = {
     { label: "Sistem Operasi", value: "Android 8.0 (Oreo) atau lebih baru" },
     { label: "Arsitektur", value: "ARM64 / Universal APK" },
     { label: "RAM", value: "Minimal 2 GB" },
-    { label: "Penyimpanan", value: "Minimal 50 MB ruang kosong" },
+    {
+      label: "Penyimpanan",
+      value: "Minimal 150 MB ruang kosong (APK ~56 MB + ruang instalasi)",
+    },
   ] satisfies DeviceRequirement[],
 } as const;
