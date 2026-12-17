@@ -60,7 +60,7 @@ export const APP_CONFIG = {
     minAndroid: "Android 8.0+",
     developerName: "dhamm-dev",
     // Ubah ke false jika APK sudah siap diunduh publik
-    downloadLocked: true,
+    downloadLocked: false,
     downloadLockedText: "Download Segera Hadir",
   },
   theme: {

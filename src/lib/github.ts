@@ -168,9 +168,13 @@ export async function getKomoraReleases(): Promise<ReleasesSummary> {
     for (const rel of rawReleases as GitHubReleaseRaw[]) {
       if (!rel || rel.draft) continue;
       const assets = Array.isArray(rel.assets) ? rel.assets : [];
-      const apkAsset = assets.find((asset) =>
+      const apkAssets = assets.filter((asset) =>
         asset?.name?.toLowerCase().endsWith(".apk")
       );
+      const apkAsset =
+        apkAssets.find((a) => a.name.toLowerCase() === "komora.apk") ??
+        apkAssets.find((a) => !a.name.toLowerCase().includes("rollback")) ??
+        apkAssets[0];
       if (!apkAsset) continue;
 
       const rawBody = rel.body ?? "";
