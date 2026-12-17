@@ -55,7 +55,7 @@ export const APP_CONFIG = {
   app: {
     name: "Komora",
     description:
-      "Komora adalah ruang untuk menikmati manhwa, manhua, dan manga dari sumber seperti KomikIndo dan Shinigami. Ditemani Mora si gadis kucing, atur pustaka bacaanmu, lanjutkan chapter terakhir, simpan unduhan offline, hingga kustomisasi tema sesuai selera.",
+      "Komora adalah ruang bebas iklan untuk menikmati manhwa, manhua, dan manga dari sumber seperti KomikIndo dan Shinigami. Ditemani Mora si gadis kucing, baca maraton dengan infinite scroll antar chapter, kelola pustaka dan unduhan offline, hingga sesuaikan tema sesuai selera.",
     packageName: "dev.dhamm.komora",
     minAndroid: "Android 8.0+",
     developerName: "dhamm-dev",
@@ -74,19 +74,19 @@ export const APP_CONFIG = {
   },
   features: [
     {
-      id: "jelajah",
+      id: "reader-infinite",
       icon: "zap",
-      title: "Beranda & Jelajah Multi-Sumber",
+      title: "Bebas Iklan & Infinite Scroll",
       description:
-        "Cari judul manhwa, manhua, dan manga lewat filter genre lengkap dari sumber seperti KomikIndo dan Shinigami.",
+        "Baca tanpa gangguan iklan dengan infinite scroll antar chapter—chapter berikutnya langsung termuat di bawah tanpa perlu pindah manual.",
       tone: "primary",
     },
     {
-      id: "pustaka",
+      id: "jelajah-pustaka",
       icon: "sparkles",
-      title: "Pustaka, Unduhan & Backup",
+      title: "Jelajah & Pustaka Lengkap",
       description:
-        "Kelola Favorit, Riwayat baca, dan unduhan offline lengkap dengan fitur Backup & Restore riwayat.",
+        "Filter genre dari KomikIndo dan Shinigami, simpan Favorit, pantau Riwayat, unduh offline, serta Backup & Restore.",
       tone: "accent",
     },
     {
@@ -131,7 +131,7 @@ export const APP_CONFIG = {
     {
       id: "reader",
       title: "Reader",
-      caption: "Tampilan baca bersih dengan navigasi chapter dan halaman.",
+      caption: "Tampilan baca bebas iklan dengan infinite scroll antar chapter.",
       src: "/screenshots/reader.jpg",
       badge: "Reader",
     },
