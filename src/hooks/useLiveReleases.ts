@@ -13,6 +13,12 @@ export function useLiveReleases(initialSummary: ReleasesSummary): ReleasesSummar
   useEffect(() => {
     let active = true;
 
+    try {
+      sessionStorage.removeItem("komora_chunk_reloaded");
+    } catch {
+      // Abaikan jika sessionStorage tidak tersedia
+    }
+
     getKomoraReleases()
       .then((fresh) => {
         if (active && fresh.source === "github") {

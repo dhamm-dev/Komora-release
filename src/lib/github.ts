@@ -227,13 +227,22 @@ export async function getKomoraReleases(): Promise<ReleasesSummary> {
       );
     }
 
-    const rawReleases = (await res.json()) as GitHubReleaseRaw[];
+    const rawReleases = (await res.json()) as unknown;
+    if (!Array.isArray(rawReleases)) {
+      return summarize(
+        buildFallbackReleases(),
+        "fallback",
+        `Format respons GitHub API tidak sesuai. Menampilkan data preview untuk ${owner}/${repo}.`
+      );
+    }
+
     const apkReleases: ApkRelease[] = [];
 
-    for (const rel of rawReleases) {
-      if (rel.draft) continue;
-      const apkAsset = rel.assets.find((asset) =>
-        asset.name.toLowerCase().endsWith(".apk")
+    for (const rel of rawReleases as GitHubReleaseRaw[]) {
+      if (!rel || rel.draft) continue;
+      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+      const apkAsset = assets.find((asset) =>
+        asset?.name?.toLowerCase().endsWith(".apk")
       );
       if (!apkAsset) continue;
 
