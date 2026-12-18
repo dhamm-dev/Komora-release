@@ -30,6 +30,9 @@ yarn-error.log*
 # env files
 .env*
 
+# video renders
+*.mp4
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

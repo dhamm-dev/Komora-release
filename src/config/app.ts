@@ -136,6 +136,13 @@ export const APP_CONFIG = {
       badge: "Pustaka",
     },
     {
+      id: "unduhan",
+      title: "Unduhan",
+      caption: "Daftar chapter yang tersimpan untuk dibaca secara offline.",
+      src: "/screenshots/unduhan.webp",
+      badge: "Offline",
+    },
+    {
       id: "reader",
       title: "Reader",
       caption: "Tampilan baca bebas iklan dengan infinite scroll antar chapter.",
