@@ -26,11 +26,22 @@ export function ScrollReveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.12 }
+      // threshold: 0 agar section tinggi di layar HP tetap langsung muncul saat masuk viewport
+      { threshold: 0, rootMargin: "0px 0px 80px 0px" }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    // Fallback pengaman agar konten tidak pernah tertahan transparan di WebView/browser HP
+    const safetyTimer = window.setTimeout(() => {
+      setVisible(true);
+      observer.disconnect();
+    }, 900);
+
+    return () => {
+      window.clearTimeout(safetyTimer);
+      observer.disconnect();
+    };
   }, []);
 
   return (

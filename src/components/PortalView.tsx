@@ -459,7 +459,7 @@ export function PortalView({
 
           {/* Section 3: Riwayat Patch & Changelog (hanya versi & perubahan) */}
           <ScrollReveal>
-            <section id="patch-notes" className="mt-16">
+            <section id="patch-notes" className="mt-16 scroll-mt-20">
               <div className="mb-6">
                 <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
                   Riwayat Patch
