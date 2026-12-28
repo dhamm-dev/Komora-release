@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Github } from "lucide-react";
 import type { MouseEvent } from "react";
 import { APP_CONFIG, withBasePath } from "@/config/app";
 
@@ -48,16 +47,6 @@ export function Navbar() {
             Cara Install
           </a>
         </nav>
-
-        <a
-          href={APP_CONFIG.github.repoUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-700 hover:bg-zinc-800"
-        >
-          <Github className="h-3.5 w-3.5" />
-          <span>GitHub</span>
-        </a>
       </div>
     </header>
   );

@@ -1,4 +1,13 @@
-import { APP_CONFIG } from "@/config/app";
+import { APP_CONFIG, type ApkVariantId } from "@/config/app";
+
+export interface ApkVariantAsset {
+  id: ApkVariantId;
+  apkName: string;
+  sizeBytes: number;
+  sizeFormatted: string;
+  downloadUrl: string;
+  downloadCount: number;
+}
 
 export interface ApkRelease {
   id: number;
@@ -14,6 +23,7 @@ export interface ApkRelease {
   apkSizeFormatted: string;
   downloadUrl: string;
   downloadCount: number;
+  variants: ApkVariantAsset[];
   sha256: string | null;
   notes: string[];
   rawBody: string;
@@ -58,10 +68,47 @@ interface GitHubReleaseRaw {
 
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB"];
-  const idx = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-  const value = bytes / 1024 ** idx;
-  return `${value.toFixed(idx === 0 ? 0 : 1)} ${units[idx]}`;
+  // Satuan desimal (1 MB = 1.000.000 byte) sesuai Requirement-Komora.md
+  if (bytes >= 1_000_000_000) {
+    return `${(bytes / 1_000_000_000).toFixed(2).replace(".", ",")} GB`;
+  }
+  if (bytes >= 1_000_000) {
+    return `${(bytes / 1_000_000).toFixed(2).replace(".", ",")} MB`;
+  }
+  if (bytes >= 1_000) {
+    return `${Math.round(bytes / 1_000)} KB`;
+  }
+  return `${bytes} B`;
+}
+
+function classifyApkVariant(name: string): ApkVariantId | null {
+  const lower = name.toLowerCase();
+  if (lower.includes("rollback")) return null;
+  if (lower.includes("arm64-v8a") || lower.includes("arm64")) return "arm64";
+  if (lower.includes("armeabi-v7a") || lower.includes("armeabi")) return "armeabi";
+  if (lower.includes("x86_64") || lower.includes("x86-64")) return "x86_64";
+  if (lower === "komora.apk" || lower.includes("universal")) return "universal";
+  return null;
+}
+
+function extractVariants(apkAssets: GitHubAssetRaw[]): ApkVariantAsset[] {
+  const found = new Map<ApkVariantId, ApkVariantAsset>();
+  for (const asset of apkAssets) {
+    const id = classifyApkVariant(asset.name);
+    if (!id || found.has(id)) continue;
+    found.set(id, {
+      id,
+      apkName: asset.name,
+      sizeBytes: asset.size,
+      sizeFormatted: formatBytes(asset.size),
+      downloadUrl: asset.browser_download_url,
+      downloadCount: asset.download_count,
+    });
+  }
+  const order: ApkVariantId[] = ["arm64", "armeabi", "x86_64", "universal"];
+  return order
+    .map((id) => found.get(id))
+    .filter((v): v is ApkVariantAsset => Boolean(v));
 }
 
 function cleanVersionName(tagName: string): string {
@@ -177,6 +224,7 @@ export async function getKomoraReleases(): Promise<ReleasesSummary> {
         apkAssets[0];
       if (!apkAsset) continue;
 
+      const variants = extractVariants(apkAssets);
       const rawBody = rel.body ?? "";
       apkReleases.push({
         id: rel.id,
@@ -192,6 +240,7 @@ export async function getKomoraReleases(): Promise<ReleasesSummary> {
         apkSizeFormatted: formatBytes(apkAsset.size),
         downloadUrl: apkAsset.browser_download_url,
         downloadCount: apkAsset.download_count,
+        variants,
         sha256: extractSha256(apkAsset, rawBody),
         notes: parseReleaseNotes(rawBody),
         rawBody,

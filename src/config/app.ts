@@ -21,6 +21,19 @@ export interface ScreenshotSlot {
   badge: string;
 }
 
+export type ApkVariantId = "arm64" | "armeabi" | "x86_64" | "universal";
+
+export interface ApkVariantConfig {
+  id: ApkVariantId;
+  label: string;
+  shortHint: string;
+  defaultApkName: string;
+  suitableFor: string;
+  androidRequirement: string;
+  architectureLabel: string;
+  note: string | null;
+}
+
 export interface InstallStep {
   step: number;
   title: string;
@@ -57,7 +70,7 @@ export const APP_CONFIG = {
     description:
       "Aplikasi Android bebas iklan untuk membaca manhwa, manhua, dan manga dengan infinite scroll antar chapter, pustaka pribadi, dan unduhan offline.",
     packageName: "dev.dhamm.komora",
-    minAndroid: "Android 8.0+",
+    minAndroid: "Android 7.0 (Nougat) atau lebih baru",
     developerName: "dhamm-dev",
     // Ubah ke false jika APK sudah siap diunduh publik
     downloadLocked: false,
@@ -188,16 +201,62 @@ export const APP_CONFIG = {
       step: 3,
       title: "Pasang & Nikmati Patch Baru",
       description:
-        "Buka file komora.apk lalu pilih Install. Untuk update patch berikutnya, cukup timpa langsung tanpa hapus data.",
+        "Buka file APK yang baru diunduh lalu pilih Install. Untuk update patch berikutnya, cukup timpa langsung tanpa hapus data.",
     },
   ] satisfies InstallStep[],
-  deviceRequirements: [
-    { label: "Sistem Operasi", value: "Android 8.0 (Oreo) atau lebih baru" },
-    { label: "Arsitektur", value: "ARM64 / Universal APK" },
-    { label: "RAM", value: "Minimal 2 GB" },
+  variants: [
     {
-      label: "Penyimpanan",
-      value: "Minimal 150 MB ruang kosong (APK ~56 MB + ruang instalasi)",
+      id: "arm64",
+      label: "ARM64",
+      shortHint: "HP modern",
+      defaultApkName: "Komora-arm64-v8a.apk",
+      suitableFor:
+        "Kebanyakan HP Android modern (file jauh lebih ringan daripada Universal).",
+      androidRequirement:
+        "Android 7.0+ (HP ARM 64-bit; Android 6 ke bawah tidak didukung)",
+      architectureLabel: "ARM 64-bit",
+      note: null,
     },
-  ] satisfies DeviceRequirement[],
+    {
+      id: "armeabi",
+      label: "ARM 32-bit",
+      shortHint: "HP lama",
+      defaultApkName: "Komora-armeabi-v7a.apk",
+      suitableFor: "HP Android tipe lama berbasis 32-bit.",
+      androidRequirement:
+        "Android 7.0+ pada HP yang mendukung sistem 32-bit",
+      architectureLabel: "ARM 32-bit",
+      note: "Sebagian HP Android baru tidak mendukung versi 32-bit.",
+    },
+    {
+      id: "x86_64",
+      label: "x86-64",
+      shortHint: "Emulator PC",
+      defaultApkName: "Komora-x86_64.apk",
+      suitableFor:
+        "Emulator Android di PC/laptop (versi 64-bit), bukan untuk HP biasa.",
+      androidRequirement:
+        "Android 7.0+ dengan system image emulator x86-64",
+      architectureLabel: "x86 64-bit",
+      note: "Jika memakai emulator, pilih sistem 64-bit (bukan x86 32-bit).",
+    },
+    {
+      id: "universal",
+      label: "Universal",
+      shortHint: "Semua perangkat",
+      defaultApkName: "Komora.apk",
+      suitableFor:
+        "Berbagai jenis HP Android maupun emulator jika belum tahu tipe perangkatmu.",
+      androidRequirement:
+        "Android 7.0 (Nougat) atau lebih baru (Android 6 ke bawah tidak didukung)",
+      architectureLabel: "ARM 64-bit, ARM 32-bit, atau x86 64-bit",
+      note: null,
+    },
+  ] satisfies ApkVariantConfig[],
+  sharedRequirements: {
+    storage:
+      "Ukuran APK + ruang tambahan untuk instalasi, cache, update, dan chapter offline",
+    internet:
+      "Diperlukan saat memuat katalog & unduhan; chapter yang sudah diunduh bisa dibaca offline",
+  },
 } as const;

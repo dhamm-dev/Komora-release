@@ -37,6 +37,7 @@ export async function GET() {
     apkSizeFormatted: latest.apkSizeFormatted,
     downloadUrl: latest.downloadUrl,
     releaseUrl: latest.releaseUrl,
+    variants: latest.variants,
     releaseNotes: latest.notes,
   });
 }
