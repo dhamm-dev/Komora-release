@@ -85,7 +85,15 @@ function classifyApkVariant(name: string): ApkVariantId | null {
   const lower = name.toLowerCase();
   if (lower.includes("rollback")) return null;
   if (lower.includes("arm64-v8a") || lower.includes("arm64")) return "arm64";
-  if (lower.includes("armeabi-v7a") || lower.includes("armeabi")) return "armeabi";
+  if (
+    lower.includes("armeabi-v7a") ||
+    lower.includes("armeabi") ||
+    lower.includes("32bit") ||
+    lower.includes("32-bit") ||
+    lower.includes("armv7")
+  ) {
+    return "armeabi";
+  }
   if (lower.includes("x86_64") || lower.includes("x86-64")) return "x86_64";
   if (lower === "komora.apk" || lower.includes("universal")) return "universal";
   return null;
@@ -93,9 +101,17 @@ function classifyApkVariant(name: string): ApkVariantId | null {
 
 function extractVariants(apkAssets: GitHubAssetRaw[]): ApkVariantAsset[] {
   const found = new Map<ApkVariantId, ApkVariantAsset>();
+  const unmatched: GitHubAssetRaw[] = [];
+
   for (const asset of apkAssets) {
     const id = classifyApkVariant(asset.name);
-    if (!id || found.has(id)) continue;
+    if (!id) {
+      if (!asset.name.toLowerCase().includes("rollback")) {
+        unmatched.push(asset);
+      }
+      continue;
+    }
+    if (found.has(id)) continue;
     found.set(id, {
       id,
       apkName: asset.name,
@@ -105,6 +121,24 @@ function extractVariants(apkAssets: GitHubAssetRaw[]): ApkVariantAsset[] {
       downloadCount: asset.download_count,
     });
   }
+
+  // Mulai v1.10.0+, varian ARM64 memakai pola nama "Komora-<versi>.apk" (tanpa label "arm64")
+  if (!found.has("arm64") && unmatched.length > 0) {
+    const versionedMain = unmatched.find((a) =>
+      /^komora[-_]v?\d+(?:\.\d+)*\.apk$/i.test(a.name)
+    );
+    if (versionedMain && (found.has("universal") || versionedMain.size < 45_000_000)) {
+      found.set("arm64", {
+        id: "arm64",
+        apkName: versionedMain.name,
+        sizeBytes: versionedMain.size,
+        sizeFormatted: formatBytes(versionedMain.size),
+        downloadUrl: versionedMain.browser_download_url,
+        downloadCount: versionedMain.download_count,
+      });
+    }
+  }
+
   const order: ApkVariantId[] = ["arm64", "armeabi", "x86_64", "universal"];
   return order
     .map((id) => found.get(id))
@@ -220,6 +254,7 @@ export async function getKomoraReleases(): Promise<ReleasesSummary> {
       );
       const apkAsset =
         apkAssets.find((a) => a.name.toLowerCase() === "komora.apk") ??
+        apkAssets.find((a) => a.name.toLowerCase().includes("universal")) ??
         apkAssets.find((a) => !a.name.toLowerCase().includes("rollback")) ??
         apkAssets[0];
       if (!apkAsset) continue;
