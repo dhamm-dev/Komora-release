@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { withBasePath, type ScreenshotSlot } from "@/config/app";
 
@@ -11,14 +11,18 @@ interface ScreenshotShowcaseProps {
 
 const SWIPE_THRESHOLD_PX = 40;
 const DRAG_ACTIVATION_PX = 6;
+const TRANSITION_DURATION_MS = 300;
 
 export function ScreenshotShowcase({
   screenshots,
   appName,
 }: ScreenshotShowcaseProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
+  const count = screenshots.length;
+  // Indeks pada track dengan clone di ujung: [terakhir, ...asli, pertama]
+  const [trackIndex, setTrackIndex] = useState(count > 1 ? 1 : 0);
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [enableTransition, setEnableTransition] = useState(true);
 
   const pointerRef = useRef<{
     id: number;
@@ -27,18 +31,86 @@ export function ScreenshotShowcase({
     axis: "pending" | "horizontal" | "vertical";
   } | null>(null);
 
-  const count = screenshots.length;
+  const activeIndex =
+    count <= 1
+      ? 0
+      : trackIndex === 0
+        ? count - 1
+        : trackIndex === count + 1
+          ? 0
+          : trackIndex - 1;
+
+  // Jaga agar clone ujung selalu tersinkron kembali ke indeks asli meski transitionend terlewat
+  useEffect(() => {
+    if (count <= 1) return;
+    if (trackIndex !== 0 && trackIndex !== count + 1) return;
+
+    const timer = window.setTimeout(() => {
+      setEnableTransition(false);
+      setTrackIndex(trackIndex === 0 ? count : 1);
+    }, TRANSITION_DURATION_MS + 40);
+
+    return () => window.clearTimeout(timer);
+  }, [trackIndex, count]);
+
+  useEffect(() => {
+    if (enableTransition) return;
+    const raf = window.requestAnimationFrame(() => {
+      setEnableTransition(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [enableTransition]);
 
   if (count === 0) return null;
 
-  function goTo(index: number) {
+  const slides =
+    count > 1
+      ? [screenshots[count - 1], ...screenshots, screenshots[0]]
+      : [...screenshots];
+
+  function normalizeEdgeTrackIndex(current: number): number {
+    if (count <= 1) return 0;
+    if (current <= 0) return count;
+    if (current >= count + 1) return 1;
+    return current;
+  }
+
+  function stepBy(delta: -1 | 1) {
+    if (count <= 1) return;
     setIsDragging(false);
     setDragOffsetX(0);
-    setActiveIndex(((index % count) + count) % count);
+    setEnableTransition(true);
+    setTrackIndex((prev) => {
+      const base = normalizeEdgeTrackIndex(prev);
+      return base + delta;
+    });
+  }
+
+  function goToTab(index: number) {
+    if (count <= 1) return;
+    setIsDragging(false);
+    setDragOffsetX(0);
+    setEnableTransition(true);
+    setTrackIndex(index + 1);
+  }
+
+  function handleTrackTransitionEnd(event: React.TransitionEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget || count <= 1) return;
+    if (trackIndex === 0) {
+      setEnableTransition(false);
+      setTrackIndex(count);
+    } else if (trackIndex === count + 1) {
+      setEnableTransition(false);
+      setTrackIndex(1);
+    }
   }
 
   function handlePointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 && event.pointerType === "mouse") return;
+    if (count > 1 && (trackIndex === 0 || trackIndex === count + 1)) {
+      setEnableTransition(false);
+      setTrackIndex(normalizeEdgeTrackIndex(trackIndex));
+    }
     pointerRef.current = {
       id: event.pointerId,
       startX: event.clientX,
@@ -49,7 +121,7 @@ export function ScreenshotShowcase({
 
   function handlePointerMove(event: React.PointerEvent<HTMLDivElement>) {
     const state = pointerRef.current;
-    if (!state || state.id !== event.pointerId) return;
+    if (!state || state.id !== event.pointerId || count <= 1) return;
 
     const dx = event.clientX - state.startX;
     const dy = event.clientY - state.startY;
@@ -72,9 +144,8 @@ export function ScreenshotShowcase({
     }
 
     if (state.axis === "horizontal") {
-      const atStart = activeIndex === 0 && dx > 0;
-      const atEnd = activeIndex === count - 1 && dx < 0;
-      setDragOffsetX(atStart || atEnd ? Math.round(dx * 0.25) : Math.round(dx));
+      const clamped = Math.max(-249, Math.min(249, Math.round(dx)));
+      setDragOffsetX(clamped);
     }
   }
 
@@ -97,26 +168,27 @@ export function ScreenshotShowcase({
       // Abaikan
     }
 
-    if (!wasHorizontal) return;
+    if (!wasHorizontal || count <= 1) return;
 
-    if (dx <= -SWIPE_THRESHOLD_PX && activeIndex < count - 1) {
-      setActiveIndex((prev) => prev + 1);
-    } else if (dx >= SWIPE_THRESHOLD_PX && activeIndex > 0) {
-      setActiveIndex((prev) => prev - 1);
+    setEnableTransition(true);
+    if (dx <= -SWIPE_THRESHOLD_PX) {
+      setTrackIndex((prev) => normalizeEdgeTrackIndex(prev) + 1);
+    } else if (dx >= SWIPE_THRESHOLD_PX) {
+      setTrackIndex((prev) => normalizeEdgeTrackIndex(prev) - 1);
     }
   }
 
   const trackTransform =
     dragOffsetX !== 0
-      ? `translate3d(calc(-${activeIndex * 100}% + ${dragOffsetX}px), 0, 0)`
-      : `translate3d(-${activeIndex * 100}%, 0, 0)`;
+      ? `translate3d(calc(-${trackIndex * 100}% + ${dragOffsetX}px), 0, 0)`
+      : `translate3d(-${trackIndex * 100}%, 0, 0)`;
 
   return (
     <div className="flex flex-col items-center">
       <div className="relative flex items-center gap-2.5 sm:gap-3">
         <button
           type="button"
-          onClick={() => goTo(activeIndex - 1)}
+          onClick={() => stepBy(-1)}
           aria-label="Layar sebelumnya"
           className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#2E231F] bg-[#1C1513]/90 text-zinc-300 transition-colors hover:border-[#FF7D6B]/60 hover:text-white sm:inline-flex"
         >
@@ -137,15 +209,17 @@ export function ScreenshotShowcase({
 
           <div className="relative aspect-[83/180] w-full overflow-hidden rounded-[1.55rem] bg-[#140F0E]">
             <div
-              className={`flex h-full w-full ${isDragging
-                ? "transition-none"
-                : "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                }`}
+              onTransitionEnd={handleTrackTransitionEnd}
+              className={`flex h-full w-full ${
+                isDragging || !enableTransition
+                  ? "transition-none"
+                  : "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              }`}
               style={{ transform: trackTransform }}
             >
-              {screenshots.map((shot) => (
+              {slides.map((shot, idx) => (
                 <div
-                  key={shot.id}
+                  key={`${shot.id}-${idx}`}
                   className="h-full w-full shrink-0 select-none"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -165,7 +239,7 @@ export function ScreenshotShowcase({
 
         <button
           type="button"
-          onClick={() => goTo(activeIndex + 1)}
+          onClick={() => stepBy(1)}
           aria-label="Layar berikutnya"
           className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#2E231F] bg-[#1C1513]/90 text-zinc-300 transition-colors hover:border-[#FF7D6B]/60 hover:text-white sm:inline-flex"
         >
@@ -177,7 +251,7 @@ export function ScreenshotShowcase({
       <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
         <button
           type="button"
-          onClick={() => goTo(activeIndex - 1)}
+          onClick={() => stepBy(-1)}
           aria-label="Layar sebelumnya"
           className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#2E231F] bg-[#1C1513] text-zinc-300 transition-colors hover:border-[#FF7D6B]/60 hover:text-white sm:hidden"
         >
@@ -190,11 +264,12 @@ export function ScreenshotShowcase({
             <button
               key={shot.id}
               type="button"
-              onClick={() => goTo(idx)}
-              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${isActive
-                ? "border-transparent text-[#1A110F] shadow-sm"
-                : "border-[#2E231F] bg-[#1C1513]/90 text-zinc-400 hover:border-[#4A3832] hover:text-zinc-100"
-                }`}
+              onClick={() => goToTab(idx)}
+              className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors duration-150 ${
+                isActive
+                  ? "border-transparent text-[#1A110F] shadow-sm"
+                  : "border-[#2E231F] bg-[#1C1513]/90 text-zinc-400 hover:border-[#4A3832] hover:text-zinc-100"
+              }`}
               style={
                 isActive
                   ? { backgroundColor: "var(--brand-primary)" }
@@ -208,7 +283,7 @@ export function ScreenshotShowcase({
 
         <button
           type="button"
-          onClick={() => goTo(activeIndex + 1)}
+          onClick={() => stepBy(1)}
           aria-label="Layar berikutnya"
           className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#2E231F] bg-[#1C1513] text-zinc-300 transition-colors hover:border-[#FF7D6B]/60 hover:text-white sm:hidden"
         >
