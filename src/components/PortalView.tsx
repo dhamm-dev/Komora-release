@@ -313,8 +313,8 @@ export function PortalView({
                       >
                         <div className="w-full">
                           <div className="flex w-full items-start justify-between gap-1.5">
-                            <span className="min-w-0 break-words text-xs font-bold leading-snug text-white">
-                              {apkDisplayName}
+                            <span className="min-w-0 break-normal text-xs font-bold leading-snug text-white">
+                              {apkDisplayName.replace(/-/g, "-\u200B")}
                             </span>
                             {isSelected ? (
                               <Check
@@ -364,9 +364,19 @@ export function PortalView({
                       <span>{APP_CONFIG.app.downloadLockedText}</span>
                     </button>
                   ) : latest ? (
-                    <a
-                      href={activeAsset?.downloadUrl ?? latest.downloadUrl}
-                      className="group relative inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-bold text-[#1A110F] shadow-lg shadow-black/35 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 sm:w-auto sm:min-w-[340px]"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const url = activeAsset?.downloadUrl ?? latest.downloadUrl;
+                        if (!url) return;
+                        const link = document.createElement("a");
+                        link.href = url;
+                        link.rel = "noopener noreferrer";
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                      }}
+                      className="group relative inline-flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-bold text-[#1A110F] shadow-lg shadow-black/35 transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 sm:w-auto sm:min-w-[340px]"
                       style={{ backgroundColor: "var(--brand-primary)" }}
                     >
                       <span
@@ -378,7 +388,7 @@ export function PortalView({
                         Download {activeApkName} ({latest.tagName}) ·{" "}
                         {activeAsset?.sizeFormatted ?? latest.apkSizeFormatted}
                       </span>
-                    </a>
+                    </button>
                   ) : (
                     <button
                       type="button"
