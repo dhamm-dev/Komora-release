@@ -137,11 +137,10 @@ export function ScreenshotShowcase({
 
           <div className="relative aspect-[83/180] w-full overflow-hidden rounded-[1.55rem] bg-[#140F0E]">
             <div
-              className={`flex h-full w-full ${
-                isDragging
-                  ? "transition-none"
-                  : "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              }`}
+              className={`flex h-full w-full ${isDragging
+                ? "transition-none"
+                : "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                }`}
               style={{ transform: trackTransform }}
             >
               {screenshots.map((shot) => (
