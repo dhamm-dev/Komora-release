@@ -17,7 +17,7 @@ export function ComicBackdropShapes() {
       <svg
         viewBox="0 0 180 140"
         fill="none"
-        className="animate-gentle-bob absolute right-0 top-10 hidden h-32 w-40 text-[#FF7D6B]/14 lg:block"
+        className="animate-gentle-bob absolute right-0 top-10 hidden h-32 w-40 text-[#F58A2A]/14 lg:block"
       >
         <path
           d="M24 22H154C161.732 22 168 28.268 168 36V88C168 95.732 161.732 102 154 102H82L54 126V102H24C16.268 102 10 95.732 10 88V36C10 28.268 16.268 22 24 22Z"

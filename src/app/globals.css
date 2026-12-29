@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --brand-primary: #ff7d6b;
-  --brand-primary-dark: #e86857;
+  --brand-primary: #f58a2a;
+  --brand-primary-dark: #dc741b;
   --brand-secondary: #4f9ec4;
   --brand-accent: #f2c14e;
-  --brand-warm: #f28c38;
+  --brand-warm: #e05a47;
   --brand-surface: #120e0d;
   --brand-card: #1c1513;
   --brand-border: #2e231f;
@@ -32,7 +32,7 @@
 }
 
 .manga-halftone {
-  background-image: radial-gradient(rgba(255, 125, 107, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(245, 138, 42, 0.14) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 

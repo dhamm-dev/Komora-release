@@ -190,7 +190,7 @@ export function ScreenshotShowcase({
           type="button"
           onClick={() => stepBy(-1)}
           aria-label="Layar sebelumnya"
-          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#2E231F] bg-[#1C1513]/90 text-zinc-300 transition-colors hover:border-[#FF7D6B]/60 hover:text-white sm:inline-flex"
+          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#2E231F] bg-[#1C1513]/90 text-zinc-300 transition-colors hover:border-[#F58A2A]/60 hover:text-white sm:inline-flex"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -241,7 +241,7 @@ export function ScreenshotShowcase({
           type="button"
           onClick={() => stepBy(1)}
           aria-label="Layar berikutnya"
-          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#2E231F] bg-[#1C1513]/90 text-zinc-300 transition-colors hover:border-[#FF7D6B]/60 hover:text-white sm:inline-flex"
+          className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#2E231F] bg-[#1C1513]/90 text-zinc-300 transition-colors hover:border-[#F58A2A]/60 hover:text-white sm:inline-flex"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -253,7 +253,7 @@ export function ScreenshotShowcase({
           type="button"
           onClick={() => stepBy(-1)}
           aria-label="Layar sebelumnya"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#2E231F] bg-[#1C1513] text-zinc-300 transition-colors hover:border-[#FF7D6B]/60 hover:text-white sm:hidden"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#2E231F] bg-[#1C1513] text-zinc-300 transition-colors hover:border-[#F58A2A]/60 hover:text-white sm:hidden"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
         </button>
@@ -285,7 +285,7 @@ export function ScreenshotShowcase({
           type="button"
           onClick={() => stepBy(1)}
           aria-label="Layar berikutnya"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#2E231F] bg-[#1C1513] text-zinc-300 transition-colors hover:border-[#FF7D6B]/60 hover:text-white sm:hidden"
+          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#2E231F] bg-[#1C1513] text-zinc-300 transition-colors hover:border-[#F58A2A]/60 hover:text-white sm:hidden"
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </button>

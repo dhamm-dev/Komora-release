@@ -51,7 +51,7 @@ function NoteLine({ line }: { line: string }) {
   const content = match[2];
   const badgeColors: Record<string, string> = {
     NEW: "border-[#F2C14E]/30 bg-[#F2C14E]/10 text-[#F2C14E]",
-    FIX: "border-[#FF7D6B]/35 bg-[#FF7D6B]/10 text-[#FF7D6B]",
+    FIX: "border-[#E05A47]/35 bg-[#E05A47]/10 text-[#F28C7D]",
     IMPROVED: "border-[#4F9EC4]/35 bg-[#4F9EC4]/10 text-[#7BC2E3]",
     PATCH: "border-[#F28C38]/35 bg-[#F28C38]/10 text-[#F28C38]",
   };
@@ -135,7 +135,7 @@ export function PatchTimeline({ releases }: PatchTimelineProps) {
                 key={release.id}
                 type="button"
                 onClick={() => setModalOpen(true)}
-                className="group flex flex-col justify-between rounded-2xl border border-[#2E231F] bg-[#1C1513]/90 p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF7D6B]/50 hover:bg-[#221917]"
+                className="group flex flex-col justify-between rounded-2xl border border-[#2E231F] bg-[#1C1513]/90 p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F58A2A]/50 hover:bg-[#221917]"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -209,7 +209,7 @@ export function PatchTimeline({ releases }: PatchTimelineProps) {
                   type="button"
                   onClick={() => setModalOpen(false)}
                   aria-label="Tutup riwayat patch"
-                  className="rounded-lg border border-[#2E231F] bg-[#1C1513] p-1.5 text-zinc-400 transition-colors hover:border-[#FF7D6B]/50 hover:text-white"
+                  className="rounded-lg border border-[#2E231F] bg-[#1C1513] p-1.5 text-zinc-400 transition-colors hover:border-[#F58A2A]/50 hover:text-white"
                 >
                   <X className="h-4 w-4" />
                 </button>

@@ -86,12 +86,12 @@ export const APP_CONFIG = {
     downloadLockedText: "Download Segera Hadir",
   },
   theme: {
-    // Palet selaras dengan UI aplikasi Komora terbaru (espresso gelap + aksen coral hangat)
-    primary: "#FF7D6B",
-    primaryDark: "#E86857",
+    // Palet selaras dengan UI aplikasi Komora terbaru (espresso gelap + aksen oranye Komora)
+    primary: "#F58A2A",
+    primaryDark: "#DC741B",
     secondary: "#4F9EC4",
     accent: "#F2C14E",
-    warm: "#F28C38",
+    warm: "#E05A47",
     surface: "#120E0D",
   },
   features: [

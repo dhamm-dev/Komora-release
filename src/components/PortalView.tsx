@@ -307,7 +307,7 @@ export function PortalView({
                         }}
                         className={`flex min-w-0 flex-col justify-between rounded-2xl border px-3 py-3 text-left transition-all ${
                           isSelected
-                            ? "border-[#FF7D6B] bg-[#FF7D6B]/10 text-white shadow-[0_0_0_1px_rgba(255,125,107,0.25)]"
+                            ? "border-[#F58A2A] bg-[#F58A2A]/12 text-white shadow-[0_0_0_1px_rgba(245,138,42,0.25)]"
                             : "border-[#2E231F] bg-[#1C1513]/90 text-zinc-300 hover:border-[#4A3832] hover:bg-[#221917]"
                         }`}
                       >
