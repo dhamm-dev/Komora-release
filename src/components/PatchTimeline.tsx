@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import type { ApkRelease } from "@/lib/github";
 
@@ -178,85 +179,88 @@ export function PatchTimeline({ releases }: PatchTimelineProps) {
         </div>
       )}
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onClick={() => setModalOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="patch-modal-title"
-        >
+      {modalOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            className="flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#2E231F] bg-[#16100F] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            onClick={() => setModalOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="patch-modal-title"
           >
-            <div className="flex items-center justify-between border-b border-[#2E231F] px-5 py-4 sm:px-6">
-              <div>
-                <h3
-                  id="patch-modal-title"
-                  className="text-base font-bold text-white sm:text-lg"
+            <div
+              className="flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#2E231F] bg-[#16100F] shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-[#2E231F] px-5 py-4 sm:px-6">
+                <div>
+                  <h3
+                    id="patch-modal-title"
+                    className="text-base font-bold text-white sm:text-lg"
+                  >
+                    Semua Riwayat Patch
+                  </h3>
+                  <p className="text-xs text-zinc-400">
+                    Total {releases.length} rilis tercatat
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  aria-label="Tutup riwayat patch"
+                  className="rounded-lg border border-[#2E231F] bg-[#1C1513] p-1.5 text-zinc-400 transition-colors hover:border-[#FF7D6B]/50 hover:text-white"
                 >
-                  Semua Riwayat Patch
-                </h3>
-                <p className="text-xs text-zinc-400">
-                  Total {releases.length} rilis tercatat
-                </p>
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Tutup riwayat patch"
-                className="rounded-lg border border-[#2E231F] bg-[#1C1513] p-1.5 text-zinc-400 transition-colors hover:border-[#FF7D6B]/50 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="divide-y divide-[#2E231F] overflow-y-auto px-5 py-2 sm:px-6">
-              {releases.map((release) => (
-                <article key={release.id} className="py-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-white">
-                        {release.tagName}
+              <div className="flex-1 divide-y divide-[#2E231F] overflow-y-auto overscroll-contain px-5 py-2 sm:px-6">
+                {releases.map((release) => (
+                  <article key={release.id} className="py-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-bold text-white">
+                          {release.tagName}
+                        </span>
+                        {release.isLatest && (
+                          <span
+                            className="rounded px-1.5 py-0.5 text-[10px] font-bold text-[#1A110F]"
+                            style={{ backgroundColor: "var(--brand-primary)" }}
+                          >
+                            Terbaru
+                          </span>
+                        )}
+                        {release.isPreRelease && (
+                          <span className="rounded border border-[#F2C14E]/35 bg-[#F2C14E]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#F2C14E]">
+                            Beta
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-zinc-500">
+                        {formatDate(release.publishedAt)}
                       </span>
-                      {release.isLatest && (
-                        <span
-                          className="rounded px-1.5 py-0.5 text-[10px] font-bold text-[#1A110F]"
-                          style={{ backgroundColor: "var(--brand-primary)" }}
-                        >
-                          Terbaru
-                        </span>
-                      )}
-                      {release.isPreRelease && (
-                        <span className="rounded border border-[#F2C14E]/35 bg-[#F2C14E]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#F2C14E]">
-                          Beta
-                        </span>
-                      )}
                     </div>
-                    <span className="text-xs text-zinc-500">
-                      {formatDate(release.publishedAt)}
-                    </span>
-                  </div>
 
-                  <h4 className="mt-2 text-sm font-bold text-zinc-100">
-                    {release.title}
-                  </h4>
+                    <h4 className="mt-2 text-sm font-bold text-zinc-100">
+                      {release.title}
+                    </h4>
 
-                  <ul className="mt-2.5 space-y-2">
-                    {release.notes.map((note, idx) => (
-                      <NoteLine
-                        key={`${release.id}-modal-note-${idx}`}
-                        line={note}
-                      />
-                    ))}
-                  </ul>
-                </article>
-              ))}
+                    <ul className="mt-2.5 space-y-2">
+                      {release.notes.map((note, idx) => (
+                        <NoteLine
+                          key={`${release.id}-modal-note-${idx}`}
+                          line={note}
+                        />
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
