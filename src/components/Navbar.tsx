@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { MouseEvent } from "react";
-import { APP_CONFIG, withBasePath } from "@/config/app";
+import { APP_CONFIG } from "@/config/app";
 
 export function Navbar() {
   function handleScrollTop(event: MouseEvent<HTMLAnchorElement>) {
@@ -14,36 +14,29 @@ export function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-800 bg-[#111113]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-[#2E231F]/80 bg-[#120E0D]/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
         <Link
           href="/"
           onClick={handleScrollTop}
           aria-label={`${APP_CONFIG.app.name} — Kembali ke atas`}
-          className="flex items-center transition-opacity hover:opacity-90"
+          className="text-sm font-extrabold tracking-wider transition-opacity hover:opacity-85 sm:text-base"
+          style={{ color: "var(--brand-primary)" }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={withBasePath(APP_CONFIG.brand.wordmark)}
-            alt={APP_CONFIG.app.name}
-            className="h-7 w-auto object-contain"
-          />
+          {APP_CONFIG.app.name.toUpperCase()}
         </Link>
 
-        <nav className="hidden items-center gap-6 text-xs font-medium text-zinc-400 md:flex">
-          <a href="#tentang" className="transition-colors hover:text-zinc-100">
-            Tentang
-          </a>
-          <a href="#fitur" className="transition-colors hover:text-zinc-100">
+        <nav className="flex items-center gap-4 text-xs font-medium text-zinc-400 sm:gap-6 sm:text-sm">
+          <a href="#fitur" className="transition-colors hover:text-white">
             Fitur
           </a>
           <a
             href="#patch-notes"
-            className="transition-colors hover:text-zinc-100"
+            className="transition-colors hover:text-white"
           >
             Riwayat Patch
           </a>
-          <a href="#install" className="transition-colors hover:text-zinc-100">
+          <a href="#install" className="transition-colors hover:text-white">
             Cara Install
           </a>
         </nav>

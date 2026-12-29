@@ -1,14 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import type { ApkRelease } from "@/lib/github";
 
 interface PatchTimelineProps {
   releases: ApkRelease[];
 }
 
-const ITEMS_PER_PAGE = 3;
+const PREVIEW_LIMIT = 3;
 
 const MONTHS_ID = [
   "Jan",
@@ -31,6 +31,10 @@ function formatDate(iso: string): string {
   return `${d.getUTCDate()} ${MONTHS_ID[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
+function stripNotePrefix(line: string): string {
+  return line.replace(/^\[(New|Fix|Improved|Patch)\]\s*/i, "").trim();
+}
+
 function NoteLine({ line }: { line: string }) {
   const match = line.match(/^\[(New|Fix|Improved|Patch)\]\s*(.*)$/i);
   if (!match) {
@@ -46,7 +50,7 @@ function NoteLine({ line }: { line: string }) {
   const content = match[2];
   const badgeColors: Record<string, string> = {
     NEW: "border-[#F2C14E]/30 bg-[#F2C14E]/10 text-[#F2C14E]",
-    FIX: "border-[#E05A47]/35 bg-[#E05A47]/10 text-[#F28C7D]",
+    FIX: "border-[#FF7D6B]/35 bg-[#FF7D6B]/10 text-[#FF7D6B]",
     IMPROVED: "border-[#4F9EC4]/35 bg-[#4F9EC4]/10 text-[#7BC2E3]",
     PATCH: "border-[#F28C38]/35 bg-[#F28C38]/10 text-[#F28C38]",
   };
@@ -55,7 +59,7 @@ function NoteLine({ line }: { line: string }) {
     <li className="flex items-start gap-2.5 text-sm leading-relaxed text-zinc-300">
       <span
         className={`mt-0.5 shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
-          badgeColors[tag] ?? "border-zinc-700 bg-zinc-800 text-zinc-300"
+          badgeColors[tag] ?? "border-[#2E231F] bg-[#241B18] text-zinc-300"
         }`}
       >
         {tag}
@@ -66,138 +70,193 @@ function NoteLine({ line }: { line: string }) {
 }
 
 export function PatchTimeline({ releases }: PatchTimelineProps) {
-  const [page, setPage] = useState(1);
+  const [modalOpen, setModalOpen] = useState(false);
 
-  if (releases.length === 0) {
-    return (
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900/75 p-6 text-sm text-zinc-400 shadow-[4px_4px_0_0_#27272a]">
-        <p className="font-semibold text-zinc-200">
-          Belum ada catatan patch yang dipublikasikan.
-        </p>
-        <p className="mt-1 text-xs text-zinc-500">
-          Riwayat pembaruan tiap versi akan tampil di sini setelah rilis APK
-          tersedia.
-        </p>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!modalOpen) return;
 
-  const totalPages = Math.max(1, Math.ceil(releases.length / ITEMS_PER_PAGE));
-  const safePage = Math.min(page, totalPages);
-  const start = (safePage - 1) * ITEMS_PER_PAGE;
-  const visibleReleases = releases.slice(start, start + ITEMS_PER_PAGE);
-
-  function goToPage(nextPage: number) {
-    const clamped = Math.max(1, Math.min(totalPages, nextPage));
-    setPage(clamped);
-    const el = document.getElementById("patch-notes");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setModalOpen(false);
+      }
     }
-  }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [modalOpen]);
+
+  const previewReleases = releases.slice(0, PREVIEW_LIMIT);
 
   return (
-    <div className="space-y-4">
-      <div className="relative divide-y divide-zinc-800 overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/75 shadow-[4px_4px_0_0_#27272a]">
-        {visibleReleases.map((release) => (
-          <article
-            key={release.id}
-            className="grid gap-4 p-5 sm:p-6 md:grid-cols-[180px_1fr]"
+    <section id="patch-notes" className="mt-12 scroll-mt-20 sm:mt-14">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className="text-lg font-bold tracking-tight text-white sm:text-xl">
+          Riwayat patch
+        </h2>
+        {releases.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="text-xs font-semibold transition-opacity hover:opacity-80 sm:text-sm"
+            style={{ color: "var(--brand-primary)" }}
           >
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-sm font-bold text-zinc-100">
-                  {release.tagName}
-                </span>
-                {release.isLatest && (
-                  <span
-                    className="rounded px-1.5 py-0.5 text-[10px] font-bold text-zinc-950"
-                    style={{ backgroundColor: "var(--brand-primary)" }}
-                  >
-                    Terbaru
-                  </span>
-                )}
-                {release.isPreRelease && (
-                  <span className="rounded border border-[#F2C14E]/35 bg-[#F2C14E]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#F2C14E]">
-                    Beta
-                  </span>
-                )}
-              </div>
-
-              <p className="text-xs text-zinc-500">
-                {formatDate(release.publishedAt)}
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="text-sm font-bold text-zinc-100">
-                {release.title}
-              </h3>
-
-              <ul className="space-y-2">
-                {release.notes.map((note, idx) => (
-                  <NoteLine key={`${release.id}-note-${idx}`} line={note} />
-                ))}
-              </ul>
-            </div>
-          </article>
-        ))}
+            Lihat semua
+          </button>
+        )}
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span className="text-xs text-zinc-500">
-            Halaman {safePage} dari {totalPages} • {releases.length} rilis
-          </span>
+      {previewReleases.length === 0 ? (
+        <div className="rounded-2xl border border-[#2E231F] bg-[#1C1513]/90 p-5 text-sm text-zinc-400">
+          <p className="font-semibold text-zinc-200">
+            Belum ada catatan patch yang dipublikasikan.
+          </p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Riwayat pembaruan tiap versi akan tampil di sini setelah rilis APK
+            tersedia.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          {previewReleases.map((release) => {
+            const summaryText =
+              release.notes.length > 0
+                ? release.notes.slice(0, 2).map(stripNotePrefix).join("; ")
+                : release.title;
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => goToPage(safePage - 1)}
-              disabled={safePage === 1}
-              aria-label="Halaman sebelumnya"
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Sebelumnya</span>
-            </button>
+            return (
+              <button
+                key={release.id}
+                type="button"
+                onClick={() => setModalOpen(true)}
+                className="group flex flex-col justify-between rounded-2xl border border-[#2E231F] bg-[#1C1513]/90 p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#FF7D6B]/50 hover:bg-[#221917]"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-sm font-bold">
+                      <span
+                        className="font-mono"
+                        style={
+                          release.isLatest
+                            ? { color: "var(--brand-primary)" }
+                            : { color: "#ffffff" }
+                        }
+                      >
+                        {release.tagName}
+                      </span>
+                      {release.isLatest && (
+                        <span
+                          className="text-xs font-bold"
+                          style={{ color: "var(--brand-primary)" }}
+                        >
+                          · Terbaru
+                        </span>
+                      )}
+                      {release.isPreRelease && (
+                        <span className="rounded border border-[#F2C14E]/35 bg-[#F2C14E]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#F2C14E]">
+                          Beta
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-zinc-500">
+                      {formatDate(release.publishedAt)}
+                    </span>
+                  </div>
 
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => {
-              const active = num === safePage;
-              return (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => goToPage(num)}
-                  className={`min-w-8 rounded-lg px-2.5 py-1.5 font-mono text-xs font-bold transition-colors ${
-                    active
-                      ? "text-zinc-950"
-                      : "border border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-                  }`}
-                  style={
-                    active
-                      ? { backgroundColor: "var(--brand-primary)" }
-                      : undefined
-                  }
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                    {summaryText}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onClick={() => setModalOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="patch-modal-title"
+        >
+          <div
+            className="flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#2E231F] bg-[#16100F] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[#2E231F] px-5 py-4 sm:px-6">
+              <div>
+                <h3
+                  id="patch-modal-title"
+                  className="text-base font-bold text-white sm:text-lg"
                 >
-                  {num}
-                </button>
-              );
-            })}
+                  Semua Riwayat Patch
+                </h3>
+                <p className="text-xs text-zinc-400">
+                  Total {releases.length} rilis tercatat
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                aria-label="Tutup riwayat patch"
+                className="rounded-lg border border-[#2E231F] bg-[#1C1513] p-1.5 text-zinc-400 transition-colors hover:border-[#FF7D6B]/50 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => goToPage(safePage + 1)}
-              disabled={safePage === totalPages}
-              aria-label="Halaman berikutnya"
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:border-zinc-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <span className="hidden sm:inline">Berikutnya</span>
-              <ChevronRight className="h-3.5 w-3.5" />
-            </button>
+            <div className="divide-y divide-[#2E231F] overflow-y-auto px-5 py-2 sm:px-6">
+              {releases.map((release) => (
+                <article key={release.id} className="py-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-sm font-bold text-white">
+                        {release.tagName}
+                      </span>
+                      {release.isLatest && (
+                        <span
+                          className="rounded px-1.5 py-0.5 text-[10px] font-bold text-[#1A110F]"
+                          style={{ backgroundColor: "var(--brand-primary)" }}
+                        >
+                          Terbaru
+                        </span>
+                      )}
+                      {release.isPreRelease && (
+                        <span className="rounded border border-[#F2C14E]/35 bg-[#F2C14E]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#F2C14E]">
+                          Beta
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-zinc-500">
+                      {formatDate(release.publishedAt)}
+                    </span>
+                  </div>
+
+                  <h4 className="mt-2 text-sm font-bold text-zinc-100">
+                    {release.title}
+                  </h4>
+
+                  <ul className="mt-2.5 space-y-2">
+                    {release.notes.map((note, idx) => (
+                      <NoteLine
+                        key={`${release.id}-modal-note-${idx}`}
+                        line={note}
+                      />
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

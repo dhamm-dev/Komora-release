@@ -86,45 +86,41 @@ export const APP_CONFIG = {
     downloadLockedText: "Download Segera Hadir",
   },
   theme: {
-    // Palet dari karakter & logo Komora (oranye hangat + aksen panel komik)
-    primary: "#F28C38",
-    primaryDark: "#D97224",
+    // Palet selaras dengan UI aplikasi Komora terbaru (espresso gelap + aksen coral hangat)
+    primary: "#FF7D6B",
+    primaryDark: "#E86857",
     secondary: "#4F9EC4",
     accent: "#F2C14E",
-    warm: "#E05A47",
-    surface: "#111113",
+    warm: "#F28C38",
+    surface: "#120E0D",
   },
   features: [
     {
       id: "reader-infinite",
       icon: "zap",
-      title: "Bebas Iklan & Infinite Scroll",
-      description:
-        "Baca tanpa gangguan iklan dengan infinite scroll antar chapter—chapter berikutnya langsung termuat di bawah tanpa perlu pindah manual.",
+      title: "Infinite scroll",
+      description: "Lanjut chapter tanpa pindah halaman",
       tone: "primary",
     },
     {
       id: "jelajah-pustaka",
       icon: "sparkles",
-      title: "Jelajah & Pustaka Lengkap",
-      description:
-        "Filter genre dari KomikIndo dan Shinigami, simpan Favorit, pantau Riwayat, unduh offline, serta Backup & Restore riwayat baca.",
+      title: "Jelajah & pustaka",
+      description: "Filter genre, favorit, riwayat, offline",
       tone: "accent",
     },
     {
       id: "tema",
       icon: "shield",
-      title: "Tema & Mode Gelap Lengkap",
-      description:
-        "Pilih warna utama dan aksen sesukamu dengan opsi latar Default, OLED, atau Midnight untuk kenyamanan reader.",
+      title: "Tema bebas",
+      description: "Warna aksen, OLED, Midnight",
       tone: "secondary",
     },
     {
       id: "patch",
       icon: "refresh",
-      title: "Notifikasi Chapter & Update",
-      description:
-        "Dapatkan notifikasi saat favoritmu merilis chapter baru dan periksa pembaruan versi langsung dari pengaturan aplikasi.",
+      title: "Notifikasi",
+      description: "Chapter baru favorit dan update aplikasi",
       tone: "warm",
     },
   ] satisfies FeatureItem[],
@@ -132,98 +128,75 @@ export const APP_CONFIG = {
     {
       id: "beranda",
       title: "Beranda",
-      caption: "Halaman beranda dengan banner unggulan, lanjutkan membaca, dan trending.",
+      caption: "Halaman beranda dengan banner trending, lanjutkan membaca, dan komik populer.",
       src: "/screenshots/beranda.webp",
       badge: "Beranda",
     },
     {
       id: "jelajah",
       title: "Jelajah",
-      caption: "Jelajah katalog dengan filter genre dan sumber bacaan.",
+      caption: "Cari judul komik dengan filter sumber dan urutan terbaru.",
       src: "/screenshots/jelajah.webp",
       badge: "Jelajah",
     },
     {
       id: "detail",
       title: "Detail",
-      caption: "Halaman detail komik dengan favorit, unduhan, progres baca, dan sinopsis.",
+      caption: "Info lengkap komik, tombol favorit, unduhan, dan komik serupa.",
       src: "/screenshots/detail.webp",
       badge: "Detail",
     },
     {
       id: "pustaka",
       title: "Pustaka",
-      caption: "Kelola komik favorit, riwayat baca, dan unduhan offline.",
+      caption: "Kelola favorit, riwayat baca, unduhan offline, dan badge chapter baru.",
       src: "/screenshots/pustaka.webp",
       badge: "Pustaka",
     },
     {
-      id: "unduhan",
-      title: "Unduhan",
-      caption: "Daftar chapter yang tersimpan untuk dibaca secara offline.",
-      src: "/screenshots/unduhan.webp",
-      badge: "Offline",
-    },
-    {
-      id: "reader",
-      title: "Reader",
-      caption: "Tampilan baca bebas iklan dengan infinite scroll antar chapter.",
-      src: "/screenshots/reader.webp",
-      badge: "Reader",
-    },
-    {
-      id: "tema",
-      title: "Tema",
-      caption: "Kustomisasi warna utama, aksen, serta latar Default/OLED/Midnight.",
-      src: "/screenshots/tema.webp",
-      badge: "Tema",
-    },
-    {
-      id: "penyimpanan",
-      title: "Penyimpanan",
-      caption: "Notifikasi chapter baru favorit, kelola unduhan, serta backup & restore riwayat baca.",
-      src: "/screenshots/penyimpanan.webp",
-      badge: "Storage",
-    },
-    {
-      id: "pembaruan",
-      title: "Pembaruan",
-      caption: "Periksa versi terbaru dan aktifkan unduhan update otomatis.",
-      src: "/screenshots/pembaruan.webp",
-      badge: "Update",
+      id: "pengaturan",
+      title: "Pengaturan",
+      caption: "Atur warna utama, aksen, latar Default/OLED/Midnight, dan notifikasi.",
+      src: "/screenshots/pengaturan.webp",
+      badge: "Pengaturan",
     },
   ] satisfies ScreenshotSlot[],
   installSteps: [
     {
       step: 1,
-      title: "Unduh APK Patch Terbaru",
-      description:
-        "Tekan tombol Download APK di atas untuk mengunduh versi terbaru.",
+      title: "Unduh APK",
+      description: "Tekan tombol Download",
     },
     {
       step: 2,
-      title: "Izinkan Sumber Tidak Dikenal",
-      description:
-        "Saat diminta Android, aktifkan izin 'Install unknown apps' untuk browser atau file manager kamu.",
+      title: "Izinkan instalasi",
+      description: 'Aktifkan "Install unknown apps"',
     },
     {
       step: 3,
-      title: "Pasang & Nikmati Patch Baru",
-      description:
-        "Buka file APK yang baru diunduh lalu pilih Install. Untuk update patch berikutnya, cukup timpa langsung tanpa hapus data.",
+      title: "Pasang",
+      description: "Buka file APK, lalu pilih Install",
     },
   ] satisfies InstallStep[],
   variants: [
+    {
+      id: "universal",
+      label: "Universal",
+      shortHint: "Semua perangkat",
+      defaultApkName: "Komora.apk",
+      suitableFor: "HP Android atau emulator",
+      androidRequirement: "Android 7.0 atau lebih baru",
+      architectureLabel: "ARM64, ARM32, x86-64",
+      note: null,
+    },
     {
       id: "arm64",
       label: "ARM64",
       shortHint: "HP modern",
       defaultApkName: "Komora-arm64-v8a.apk",
-      suitableFor:
-        "Kebanyakan HP Android modern (file jauh lebih ringan daripada Universal).",
-      androidRequirement:
-        "Android 7.0+ (HP ARM 64-bit; Android 6 ke bawah tidak didukung)",
-      architectureLabel: "ARM 64-bit",
+      suitableFor: "HP Android modern (64-bit)",
+      androidRequirement: "Android 7.0+ (ARM 64-bit)",
+      architectureLabel: "ARM64",
       note: null,
     },
     {
@@ -231,41 +204,24 @@ export const APP_CONFIG = {
       label: "ARM 32-bit",
       shortHint: "HP lama",
       defaultApkName: "Komora-armeabi-v7a.apk",
-      suitableFor: "HP Android tipe lama berbasis 32-bit.",
-      androidRequirement:
-        "Android 7.0+ pada HP yang mendukung sistem 32-bit",
-      architectureLabel: "ARM 32-bit",
-      note: "Sebagian HP Android baru tidak mendukung versi 32-bit.",
+      suitableFor: "HP Android lama (32-bit)",
+      androidRequirement: "Android 7.0+ (sistem 32-bit)",
+      architectureLabel: "ARM32",
+      note: "Sebagian HP Android baru hanya mendukung versi ARM64 atau Universal.",
     },
     {
       id: "x86_64",
       label: "x86-64",
       shortHint: "Emulator PC",
       defaultApkName: "Komora-x86_64.apk",
-      suitableFor:
-        "Emulator Android di PC/laptop (versi 64-bit), bukan untuk HP biasa.",
-      androidRequirement:
-        "Android 7.0+ dengan system image emulator x86-64",
-      architectureLabel: "x86 64-bit",
-      note: "Jika memakai emulator, pilih sistem 64-bit (bukan x86 32-bit).",
-    },
-    {
-      id: "universal",
-      label: "Universal",
-      shortHint: "Semua perangkat",
-      defaultApkName: "Komora.apk",
-      suitableFor:
-        "Berbagai jenis HP Android maupun emulator jika belum tahu tipe perangkatmu.",
-      androidRequirement:
-        "Android 7.0 (Nougat) atau lebih baru (Android 6 ke bawah tidak didukung)",
-      architectureLabel: "ARM 64-bit, ARM 32-bit, atau x86 64-bit",
-      note: null,
+      suitableFor: "Emulator Android di PC (64-bit)",
+      androidRequirement: "Android 7.0+ (image x86-64)",
+      architectureLabel: "x86-64",
+      note: "Khusus emulator PC/laptop berbasis x86 64-bit, bukan untuk HP biasa.",
     },
   ] satisfies ApkVariantConfig[],
   sharedRequirements: {
-    storage:
-      "Ukuran APK + ruang tambahan untuk instalasi, cache, update, dan chapter offline",
-    internet:
-      "Diperlukan saat memuat katalog & unduhan; chapter yang sudah diunduh bisa dibaca offline",
+    storage: "APK + cache & chapter offline",
+    internet: "Perlu untuk katalog & unduhan",
   },
 } as const;
