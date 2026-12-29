@@ -164,15 +164,22 @@ export function PortalView({
   ];
 
   const recommendedVariantId = detectedDevice?.variant ?? null;
-  const recommendedMeta = recommendedVariantId
-    ? APP_CONFIG.variants.find((v) => v.id === recommendedVariantId)
-    : null;
+  const getVariantApkName = (id: ApkVariantId): string => {
+    const live = availableVariants.find((a) => a.id === id)?.apkName;
+    if (live) return live;
+    return (
+      APP_CONFIG.variants.find((v) => v.id === id)?.defaultApkName ??
+      "Komora.apk"
+    );
+  };
+
+  const activeApkName = activeAsset?.apkName ?? activeVariantMeta.defaultApkName;
 
   const variantHintText = detectedDevice
     ? detectedDevice.reason === "desktop"
-      ? "Terdeteksi PC — pilih x86-64 untuk emulator, atau Universal untuk HP."
-      : `Disarankan ${recommendedMeta?.label ?? "ARM64"} untuk perangkatmu.`
-    : "Bingung? Pakai Universal, atau ARM64 untuk HP baru.";
+      ? `Terdeteksi PC — pilih ${getVariantApkName("x86_64")} untuk emulator, atau ${getVariantApkName("universal")} untuk HP.`
+      : `Disarankan ${getVariantApkName(recommendedVariantId ?? "arm64")} untuk perangkatmu.`
+    : `Bingung? Pakai ${getVariantApkName("universal")}, atau ${getVariantApkName("arm64")} untuk HP baru.`;
 
   const requirementCards = [
     { label: "Cocok untuk", value: activeVariantMeta.suitableFor },
@@ -287,6 +294,8 @@ export function PortalView({
                     const assetInfo = availableVariants.find(
                       (a) => a.id === variant.id
                     );
+                    const apkDisplayName =
+                      assetInfo?.apkName ?? variant.defaultApkName;
 
                     return (
                       <button
@@ -296,38 +305,40 @@ export function PortalView({
                           userPickedRef.current = true;
                           setSelectedVariantId(variant.id);
                         }}
-                        className={`flex flex-col items-start rounded-2xl border px-3.5 py-3 text-left transition-all ${
+                        className={`flex min-w-0 flex-col justify-between rounded-2xl border px-3 py-3 text-left transition-all ${
                           isSelected
                             ? "border-[#FF7D6B] bg-[#FF7D6B]/10 text-white shadow-[0_0_0_1px_rgba(255,125,107,0.25)]"
                             : "border-[#2E231F] bg-[#1C1513]/90 text-zinc-300 hover:border-[#4A3832] hover:bg-[#221917]"
                         }`}
                       >
-                        <div className="flex w-full items-center justify-between gap-1.5">
-                          <span className="text-sm font-bold text-white">
-                            {variant.label}
-                          </span>
-                          {isSelected ? (
-                            <Check
-                              className="h-4 w-4 shrink-0"
-                              style={{ color: "var(--brand-primary)" }}
-                            />
-                          ) : isRecommended ? (
-                            <span
-                              className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#1A110F]"
-                              style={{ backgroundColor: "var(--brand-primary)" }}
-                            >
-                              Pas
+                        <div className="w-full">
+                          <div className="flex w-full items-start justify-between gap-1.5">
+                            <span className="min-w-0 break-words text-xs font-bold leading-snug text-white">
+                              {apkDisplayName}
                             </span>
-                          ) : null}
-                        </div>
+                            {isSelected ? (
+                              <Check
+                                className="mt-0.5 h-4 w-4 shrink-0"
+                                style={{ color: "var(--brand-primary)" }}
+                              />
+                            ) : isRecommended ? (
+                              <span
+                                className="shrink-0 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[#1A110F]"
+                                style={{ backgroundColor: "var(--brand-primary)" }}
+                              >
+                                Pas
+                              </span>
+                            ) : null}
+                          </div>
 
-                        <span className="mt-0.5 text-xs text-zinc-400">
-                          {variant.shortHint}
-                        </span>
+                          <span className="mt-1 block text-xs text-zinc-400">
+                            {variant.shortHint}
+                          </span>
+                        </div>
 
                         {assetInfo && (
                           <span
-                            className="mt-2 font-mono text-xs font-bold sm:text-sm"
+                            className="mt-2.5 font-mono text-xs font-bold sm:text-sm"
                             style={{ color: "var(--brand-primary)" }}
                           >
                             {assetInfo.sizeFormatted}
@@ -364,7 +375,7 @@ export function PortalView({
                       />
                       <Download className="relative h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-y-0.5" />
                       <span className="relative">
-                        Download {activeVariantMeta.label} {latest.tagName} ·{" "}
+                        Download {activeApkName} ({latest.tagName}) ·{" "}
                         {activeAsset?.sizeFormatted ?? latest.apkSizeFormatted}
                       </span>
                     </a>
@@ -391,7 +402,7 @@ export function PortalView({
                       }}
                       className="font-semibold text-zinc-200 underline decoration-zinc-600 underline-offset-2 hover:text-white"
                     >
-                      Universal
+                      {getVariantApkName("universal")}
                     </button>
                     , atau{" "}
                     <button
@@ -402,7 +413,7 @@ export function PortalView({
                       }}
                       className="font-semibold text-zinc-200 underline decoration-zinc-600 underline-offset-2 hover:text-white"
                     >
-                      ARM 32-bit
+                      {getVariantApkName("armeabi")}
                     </button>{" "}
                     untuk HP lama.
                   </p>

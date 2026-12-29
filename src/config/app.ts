@@ -207,7 +207,7 @@ export const APP_CONFIG = {
       suitableFor: "HP Android lama (32-bit)",
       androidRequirement: "Android 7.0+ (sistem 32-bit)",
       architectureLabel: "ARM32",
-      note: "Sebagian HP Android baru hanya mendukung versi ARM64 atau Universal.",
+      note: "Sebagian HP Android baru hanya mendukung Komora-arm64-v8a.apk atau Komora.apk.",
     },
     {
       id: "x86_64",
