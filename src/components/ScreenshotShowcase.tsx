@@ -207,7 +207,7 @@ export function ScreenshotShowcase({
         >
           <div className="mx-auto mb-2 h-1.5 w-12 rounded-full bg-[#2A201C]" />
 
-          <div className="relative aspect-[83/180] w-full overflow-hidden rounded-[1.55rem] bg-[#140F0E]">
+          <div className="relative aspect-[923/2000] w-full overflow-hidden rounded-[1.55rem] bg-[#140F0E]">
             <div
               onTransitionEnd={handleTrackTransitionEnd}
               className={`flex h-full w-full ${
@@ -248,7 +248,7 @@ export function ScreenshotShowcase({
       </div>
 
       {/* Tombol navigasi + switcher layar di bawah mockup */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+      <div className="mt-4 flex max-w-[330px] flex-wrap items-center justify-center gap-1.5 sm:max-w-[360px]">
         <button
           type="button"
           onClick={() => stepBy(-1)}
@@ -289,6 +289,13 @@ export function ScreenshotShowcase({
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </button>
+      </div>
+
+      {/* Penjelasan halaman aktif persis di bawah semua tombol */}
+      <div className="mt-3 flex min-h-[68px] w-full max-w-[330px] items-center justify-center rounded-2xl border border-[#2E231F] bg-[#1C1513]/85 px-4 py-2.5 text-center sm:max-w-[360px]">
+        <p className="text-xs leading-relaxed text-zinc-300">
+          {screenshots[activeIndex]?.caption}
+        </p>
       </div>
     </div>
   );

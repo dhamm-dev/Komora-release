@@ -128,37 +128,74 @@ export const APP_CONFIG = {
     {
       id: "beranda",
       title: "Beranda",
-      caption: "Halaman beranda dengan banner trending, lanjutkan membaca, dan komik populer.",
+      caption:
+        "Temukan komik yang sedang trending dan langsung lanjutkan bacaan terakhirmu lengkap dengan persentase progresnya.",
       src: "/screenshots/beranda.webp",
       badge: "Beranda",
     },
     {
       id: "jelajah",
       title: "Jelajah",
-      caption: "Cari judul komik dengan filter sumber dan urutan terbaru.",
+      caption:
+        "Cari judul manhwa, manhua, atau manga dari berbagai sumber seperti Shinigami, KomikIndo, WEBTOON, dan Ikiru.",
       src: "/screenshots/jelajah.webp",
       badge: "Jelajah",
     },
     {
       id: "detail",
       title: "Detail",
-      caption: "Info lengkap komik, tombol favorit, unduhan, dan komik serupa.",
+      caption:
+        "Lihat sinopsis, rating, genre, daftar chapter, simpan ke favorit, atau unduh chapter langsung dari halaman komik.",
       src: "/screenshots/detail.webp",
       badge: "Detail",
     },
     {
+      id: "reader",
+      title: "Reader",
+      caption:
+        "Baca bebas iklan dengan infinite scroll antar chapter, pengaturan kecerahan, dan kunci layar agar nyaman saat maraton.",
+      src: "/screenshots/reader.webp",
+      badge: "Reader",
+    },
+    {
       id: "pustaka",
       title: "Pustaka",
-      caption: "Kelola favorit, riwayat baca, unduhan offline, dan badge chapter baru.",
+      caption:
+        "Kelola daftar favorit, riwayat baca, dan unduhan offline dalam satu tempat—lengkap dengan penanda chapter baru.",
       src: "/screenshots/pustaka.webp",
       badge: "Pustaka",
     },
     {
+      id: "statistik",
+      title: "Statistik",
+      caption:
+        "Pantau total chapter yang sudah dibaca, waktu baca harian dan mingguan, serta jumlah judul yang kamu ikuti.",
+      src: "/screenshots/statistik.webp",
+      badge: "Statistik",
+    },
+    {
+      id: "notifikasi",
+      title: "Notifikasi",
+      caption:
+        "Dapatkan pemberitahuan saat komik favoritmu merilis chapter baru supaya tidak ada update yang terlewat.",
+      src: "/screenshots/notifikasi.webp",
+      badge: "Notifikasi",
+    },
+    {
       id: "pengaturan",
       title: "Pengaturan",
-      caption: "Atur warna utama, aksen, latar Default/OLED/Midnight, dan notifikasi.",
+      caption:
+        "Sesuaikan warna utama, aksen, latar Default/OLED/Midnight, mode terang atau gelap, hingga jadwal cek notifikasi.",
       src: "/screenshots/pengaturan.webp",
       badge: "Pengaturan",
+    },
+    {
+      id: "tanggapan",
+      title: "Tanggapan",
+      caption:
+        "Kirim saran fitur atau laporkan bug langsung ke pengelola Komora melalui formulir tanggapan di dalam aplikasi.",
+      src: "/screenshots/tanggapan.webp",
+      badge: "Tanggapan",
     },
   ] satisfies ScreenshotSlot[],
   installSteps: [
