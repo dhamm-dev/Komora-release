@@ -61,11 +61,11 @@ export interface DeviceRequirement {
 export const APP_CONFIG = {
   github: {
     owner: "dhamm-dev",
-    repo: "Komora",
+    repo: "Komora-release",
     profileUrl: "https://github.com/dhamm-dev",
-    repoUrl: "https://github.com/dhamm-dev/Komora",
-    releasesUrl: "https://github.com/dhamm-dev/Komora/releases",
-    issuesUrl: "https://github.com/dhamm-dev/Komora/issues",
+    repoUrl: "https://github.com/dhamm-dev/Komora-release",
+    releasesUrl: "https://github.com/dhamm-dev/Komora-release/releases",
+    issuesUrl: "https://github.com/dhamm-dev/Komora-release/issues",
   },
   brand: {
     mascot: "/brand/komora-mascot.webp",
