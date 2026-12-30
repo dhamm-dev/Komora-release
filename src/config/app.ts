@@ -62,6 +62,7 @@ export const APP_CONFIG = {
   github: {
     owner: "dhamm-dev",
     repo: "Komora",
+    profileUrl: "https://github.com/dhamm-dev",
     repoUrl: "https://github.com/dhamm-dev/Komora",
     releasesUrl: "https://github.com/dhamm-dev/Komora/releases",
     issuesUrl: "https://github.com/dhamm-dev/Komora/issues",
