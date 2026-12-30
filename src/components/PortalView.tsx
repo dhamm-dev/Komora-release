@@ -538,8 +538,24 @@ export function PortalView({
       </div>
 
       <footer className="border-t border-[#2E231F]/80 bg-[#120E0D]">
-        <div className="mx-auto max-w-6xl px-4 py-6 text-xs text-zinc-500 sm:px-6">
-          <p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="leading-relaxed text-zinc-400">
+            <span className="font-semibold text-zinc-200">
+              {APP_CONFIG.app.name}
+            </span>{" "}
+            adalah aplikasi Android gratis dan bebas iklan untuk membaca manhwa,
+            manhua, dan manga yang dikembangkan oleh{" "}
+            <a
+              href={APP_CONFIG.github.profileUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-zinc-200 underline decoration-zinc-700 underline-offset-2 hover:text-white"
+            >
+              {APP_CONFIG.app.developerName}
+            </a>
+            .
+          </p>
+          <p className="shrink-0 text-zinc-500">
             {APP_CONFIG.app.name} · {APP_CONFIG.app.developerName}
           </p>
         </div>
